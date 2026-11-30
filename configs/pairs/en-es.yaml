@@ -1,0 +1,16 @@
+name: en-es
+
+mt:
+  model: facebook/nllb-200-distilled-600M
+
+languages:
+  en:
+    nllb_code: eng_Latn
+    asr_model: distil-large-v3
+    tts_voice: en_US-amy-medium
+  es:
+    nllb_code: spa_Latn
+    # TODO: verify distil-large-v3 (multilingual whisper distillation) covers es
+    # adequately, or swap in a Spanish-specific ASR checkpoint during baseline eval.
+    asr_model: distil-large-v3
+    tts_voice: es_ES-davefx-medium
