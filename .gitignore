@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# model checkpoints / weights
+*.pt
+*.pth
+*.onnx
+*.bin
+*.safetensors
+*.ckpt
+
+# datasets / audio artifacts
+/data/**
+!/data/README.md
+*.wav
+*.flac
+
+# local experiment artifacts
+/training/local/runs/
+/research/**/runs/
+wandb/
+.ruff_cache/
+.pytest_cache/

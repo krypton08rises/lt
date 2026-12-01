@@ -1,0 +1,45 @@
+[project]
+name = "lt"
+version = "0.0.1"
+description = "Live speech-to-speech translation"
+requires-python = ">=3.11"
+dependencies = [
+    "torch>=2.4",
+    "transformers>=4.44",
+    "faster-whisper>=1.0",
+    "sentencepiece",
+    "soundfile",
+    "numpy",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# Piper TTS python bindings.
+tts = [
+    "piper-tts",
+]
+# Only needed for research/ work: custom kernels, alternative architectures, JAX experiments.
+research = [
+    "triton",
+    "jax[cuda12]",
+    "mamba-ssm",
+    "causal-conv1d",
+]
+# Model export / NVIDIA Triton Inference Server client, once there's something to serve.
+serving = [
+    "tritonclient[all]",
+]
+dev = [
+    "pytest",
+    "ruff",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pipeline*"]
+
+[tool.ruff]
+line-length = 100
