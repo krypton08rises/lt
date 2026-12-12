@@ -1,7 +1,11 @@
-__pycache__/
+**/__pycache__/
 *.py[cod]
 .venv/
-*.egg-info/
+*.egg-info
+.claude/
+.python-version
+.vscode
+
 
 # model checkpoints / weights
 *.pt
@@ -12,10 +16,11 @@ __pycache__/
 *.ckpt
 
 # datasets / audio artifacts
-/data/**
+**/data/
 !/data/README.md
 *.wav
 *.flac
+NEXT_STEPS.md
 
 # local experiment artifacts
 /training/local/runs/
@@ -23,3 +28,7 @@ __pycache__/
 wandb/
 .ruff_cache/
 .pytest_cache/
+
+# planning notes
+todo.md
+longterm.md
