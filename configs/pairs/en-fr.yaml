@@ -1,0 +1,16 @@
+name: en-fr
+
+mt:
+  model: facebook/nllb-200-distilled-600M
+
+languages:
+  en:
+    nllb_code: eng_Latn
+    asr_model: distil-large-v3
+    tts_voice: en_US-amy-medium
+  fr:
+    nllb_code: fra_Latn
+    # TODO: verify distil-large-v3 (multilingual whisper distillation) covers fr
+    # adequately, or swap in a French-specific ASR checkpoint during baseline eval.
+    asr_model: distil-large-v3
+    tts_voice: fr_FR-siwis-medium
