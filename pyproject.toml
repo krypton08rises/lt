@@ -33,6 +33,7 @@ serving = [
 dev = [
     "pytest",
     "ruff",
+    "pre-commit",
 ]
 
 [build-system]
@@ -43,4 +44,7 @@ build-backend = "setuptools.build_meta"
 include = ["pipeline*"]
 
 [tool.ruff]
+line-length = 100
+
+[tool.black]
 line-length = 100
