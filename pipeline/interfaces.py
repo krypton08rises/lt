@@ -25,21 +25,20 @@ class ASRModel(ABC):
     """Audio in, transcript segments out."""
 
     @abstractmethod
-    def transcribe_stream(self, audio_chunks: Iterator[np.ndarray]) -> Iterator[TranscriptSegment]:
-        ...
+    def transcribe_stream(
+        self, audio_chunks: Iterator[np.ndarray]
+    ) -> Iterator[TranscriptSegment]: ...
 
 
 class MTModel(ABC):
     """Text in one language, text in another."""
 
     @abstractmethod
-    def translate(self, text: str, src_lang: str, tgt_lang: str) -> str:
-        ...
+    def translate(self, text: str, src_lang: str, tgt_lang: str) -> str: ...
 
 
 class TTSModel(ABC):
     """Text in, audio samples out."""
 
     @abstractmethod
-    def synthesize(self, text: str, lang: str) -> np.ndarray:
-        ...
+    def synthesize(self, text: str, lang: str) -> np.ndarray: ...

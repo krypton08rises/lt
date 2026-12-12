@@ -16,7 +16,9 @@ DEFAULT_MODEL = "distil-large-v3"
 
 
 class WhisperAsr(ASRModel):
-    def __init__(self, model_name: str = DEFAULT_MODEL, device: str = "cuda", compute_type: str = "float16"):
+    def __init__(
+        self, model_name: str = DEFAULT_MODEL, device: str = "cuda", compute_type: str = "float16"
+    ):
         self.model = WhisperModel(model_name, device=device, compute_type=compute_type)
 
     def transcribe_stream(self, audio_chunks: Iterator[np.ndarray]) -> Iterator[TranscriptSegment]:
