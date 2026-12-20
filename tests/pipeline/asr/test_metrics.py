@@ -1,11 +1,5 @@
-
 import pytest
-from pipeline.asr.metrics import (
-    metric_dp,
-    match_error_rate,
-    word_information_preserved,
-    word_information_lost,
-)
+from pipeline.asr.metrics import metric_dp, ErrorCounts
 
 # ---- WER through the full DP (ref, hyp, expected WER) -------------------
 # Words are plain lowercase nouns/verbs so the English normalizer leaves them alone.
@@ -23,23 +17,25 @@ WER_CASES = [
     # ins + dels with no subs (separated by hits): H3 D1 I1 / 4
     ("cat sat on mat", "sat on mat down", 2 / 4),
     # leftover handling at the border (regression for the backtrace bugs)
-    ("cat", "big red cat", 2.0),       # H1 I2 / 1
-    ("big cat", "cat", 0.5),           # H1 D1 / 2
+    ("cat", "big red cat", 2.0),  # H1 I2 / 1
+    ("big cat", "cat", 0.5),  # H1 D1 / 2
     # empty strings
     ("", "", 0.0),
-    ("cat dog bird", "", 1.0),         # 3 dels / 3
-    ("", "cat dog bird", 3.0),         # 3 ins / max(1, 0)
+    ("cat dog bird", "", 1.0),  # 3 dels / 3
+    ("", "cat dog bird", 3.0),  # 3 ins / max(1, 0)
 ]
+
 
 @pytest.mark.parametrize("ref,hyp,expected", WER_CASES)
 def test_wer(ref, hyp, expected):
-    assert metric_dp(ref, hyp) == pytest.approx(expected)
+    assert metric_dp(ref, hyp).word_error_rate == pytest.approx(expected)
 
 
 def test_wer_is_not_symmetric():
     a, b = "the cat sit on the big mat", "the cat sat on the mat"
-    assert metric_dp(a, b) == pytest.approx(2 / 7)
-    assert metric_dp(b, a) == pytest.approx(2 / 6)
+
+    assert metric_dp(a, b).word_error_rate == pytest.approx(2 / 7)
+    assert metric_dp(b, a).word_error_rate == pytest.approx(2 / 6)
 
 
 # ---- MER / WIP / WIL from counts: (H, S, I, D) -> (MER, WIP, WIL) -------
@@ -65,14 +61,18 @@ COUNT_CASES = [
     (0, 0, 0, 0, 0.0, 1.0, 0.0),
 ]
 
+
 @pytest.mark.parametrize("h,s,i,d,mer,wip,wil", COUNT_CASES)
 def test_mer_wip_wil(h, s, i, d, mer, wip, wil):
-    assert match_error_rate(h, s, i, d) == pytest.approx(mer)
-    assert word_information_preserved(h, s, i, d) == pytest.approx(wip)
-    assert word_information_lost(h, s, i, d) == pytest.approx(wil)
+    ec = ErrorCounts(hits=h, substitutions=s, insertions=i, deletions=d)
+    assert ec.match_error_rate == pytest.approx(mer)
+    assert ec.word_information_preserved == pytest.approx(wip)
+    assert ec.word_information_lost == pytest.approx(wil)
 
 
 def test_mer_bounded_while_wer_is_not():
     # ref "cat" vs hyp "big red cat": WER 2.0 but MER = 2/3
-    assert metric_dp("cat", "big red cat") == pytest.approx(2.0)
-    assert match_error_rate(1, 0, 2, 0) == pytest.approx(2 / 3)
+
+    ec = metric_dp("cat", "big red cat")
+    assert ec.word_error_rate == pytest.approx(2.0)
+    assert ec.match_error_rate == pytest.approx(2 / 3)

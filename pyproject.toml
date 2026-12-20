@@ -12,6 +12,8 @@ dependencies = [
     "numpy",
     "pyyaml",
     "whisper_normalizer",
+    "pydantic",
+    "sounddevice"
 ]
 
 [project.optional-dependencies]
