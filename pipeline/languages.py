@@ -1,39 +1,40 @@
+import csv
+
 from dataclasses import dataclass
-from typing import Protocol, Iterator, Literal
-import numpy as np
+from pathlib import Path
 
 
-WhisperCapabilities = Literal["unicode", "script", "numbers", "tts_model", "digits", "punctuation"]
+languages_csv = Path(__file__).parent / "resources/language_codes.csv"
+with open(languages_csv, newline="", encoding="utf-8") as csvfile:
+    reader = csv.DictReader(csvfile)
+    languages = {row["iso_code"]: row for row in list(reader)}
 
 
 @dataclass(frozen=True)
 class Language:
-    name: str 
-    whisper_code: str 
-    # iso_639_1: str          # e.g., "en", "fr"
-    # bcp_47: str             # e.g., "en-GB", "fr-FR"
-    # whisper_token: str      # e.g., "<|en|>"
-    # phonemizer_lang: str    # e.g., "en-gb"
-    # sample_rate: int = 16000
-    capabilities: list[WhisperCapabilities] | None = None
 
-    @classmethod
-    def prefer_cer(cls) -> bool:
-        """
-        Returns True if the language typically prefers character error rate (CER) over word error rate (L).
-        """
-        return cls in {cls.ZH, cls.JA, cls.TH}  # Example for Chinese, Japanese, Thai
+    iso_code: str
 
-# Independent task interfaces (Protocols avoid rigid inheritance trees)
-class ASRModel(Protocol):
-    def transcribe(self, audio: np.ndarray, lang: Language) -> str: ...
-    def stream_transcribe(self, chunks: Iterator[np.ndarray], lang: Language) -> Iterator[str]: ...
+    def __post_init__(self):
+        if not self.iso_code:
+            raise ValueError("Language ISO code must be provided")
 
-class MTModel(Protocol):
-    def translate(self, text: str, src: Language, tgt: Language) -> str: ...
+        if self.iso_code not in languages:
+            raise ValueError(f"Language ISO code '{self.iso_code}' is not supported")
 
-class TTSModel(Protocol):
-    def synthesize(self, text: str, lang: Language) -> np.ndarray: ...
+    # capabilities: list[WhisperCapabilities] | None = None
+    # prefer_cer: bool = False
 
+    @property
+    def name(self) -> str:
+        return languages.get(self.iso_code, {}).get("name", "").lower().strip()
 
-# LANGUAGE
+    @property
+    def whisper_code(self) -> str:
+        return self.iso_code
+
+    @property
+    def fleurs_code(
+        self,
+    ):
+        return languages.get(self.iso_code, {}).get("fleurs_config")

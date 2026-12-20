@@ -1,8 +1,5 @@
 name: en-es
 
-mt:
-  model: facebook/nllb-200-distilled-600M
-
 languages:
   en:
     nllb_code: eng_Latn
